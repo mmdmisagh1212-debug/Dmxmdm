@@ -1,1 +1,362 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WireGuard4582 | پنل و داشبورد گیمینگ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #070b14;
+            color: #e2e8f0;
+        }
+        .glass {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+        }
+        .input-dark {
+            background-color: #0b1120;
+            border: 1px solid #1e293b;
+            color: #f8fafc;
+        }
+        .input-dark:focus {
+            border-color: #38bdf8;
+            outline: none;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
 
+    <!-- هدر و منوی دو بخشی -->
+    <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black text-white">WireGuard4582</h1>
+                    <p class="text-[11px] text-slate-400">تولیدکننده استاندارد کانفیگ گیمینگ و داشبورد مدیریت</p>
+                </div>
+            </div>
+
+            <!-- دکمه‌های جابجایی بین ساخت کانفیگ و داشبورد -->
+            <div class="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                <button id="btn-tab-create" onclick="switchTab('create')" class="tab-active px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>ساخت کانفیگ</span>
+                </button>
+                <button id="btn-tab-dashboard" onclick="switchTab('dashboard')" class="text-slate-300 hover:text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>داشبورد کانفیگ‌ها (<span id="badge-count">0</span>)</span>
+                </button>
+            </div>
+
+            <button onclick="copyAllSub()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+                <i data-lucide="rss" class="w-4 h-4"></i>
+                <span>لینک ساب کلی</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- بدنه اصلی -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow">
+
+        <!-- بخش 1: فرم ساخت و ویرایش کانفیگ -->
+        <section id="section-create" class="space-y-6">
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-5">
+                    <h2 id="form-title" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-sky-400"></i>
+                        <span>ساخت کانفیگ جدید وایرگارد (مخصوص گیم)</span>
+                    </h2>
+                    <button id="cancel-edit-btn" onclick="cancelEdit()" class="hidden text-xs bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3 py-1.5 rounded-lg">
+                        لغو ویرایش
+                    </button>
+                </div>
+
+                <form id="wg-form" onsubmit="handleSaveConfig(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <input type="hidden" id="edit-id">
+
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">نام کانفیگ (بدون فاصله یا فارسی/انگلیسی)</label>
+                        <input type="text" id="inp-name" required placeholder="مثلا: WG4582_PUBG"
+                            class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">سرور گیمینگ</label>
+                        <select id="inp-server" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                            <option value="AE">🇦🇪 امارات (دبی)</option>
+                            <option value="DE">🇩🇪 آلمان (فرانکفورت)</option>
+                            <option value="TR">🇹🇷 ترکیه (استانبول)</option>
+                            <option value="QA">🇶🇦 قطر (دوحه)</option>
+                            <option value="FI">🇫🇮 فنلاند (هلسینکی)</option>
+                            <option value="BR">🇧🇷 برزیل (سائوپائولو)</option>
+                            <option value="FR">🇫🇷 فرانسه (پاریس)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">نوع بازی</label>
+                        <select id="inp-game" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                            <option value="ALL">🎮 همه بازی‌ها</option>
+                            <option value="PUBG">🔫 پابجی موبایل (PUBG)</option>
+                            <option value="CODM">🎯 کالاف دیوتی موبایل (CODM)</option>
+                            <option value="FREEFIRE">🔥 فری فایر (Free Fire)</option>
+                            <option value="CLASH">👑 کلش رویال / کلش آف کلنز</option>
+                            <option value="VALORANT">⚡ ولورانت / فورتنایت / CS2</option>
+                            <option value="FC24">⚽ فیفا / FC / eFootball</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">نوع سیم‌کارت / اینترنت</label>
+                        <select id="inp-sim" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                            <option value="ALL">🌐 همه سیم‌کارت‌ها و اینترنت‌ها</option>
+                            <option value="MCI">🔵 همراه اول</option>
+                            <option value="MTN">🟡 ایرانسل</option>
+                            <option value="RIGHTEL">🟣 رایتل</option>
+                            <option value="SHATEL">🟢 شاتل موبایل</option>
+                            <option value="WIFI">📡 وای‌فای خانگی / مخابرات</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">حجم (گیگابایت)</label>
+                        <input type="number" id="inp-volume" required min="1" max="100000000" value="100"
+                            class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">تعداد کاربر</label>
+                        <input type="number" id="inp-users" required min="1" max="1000" value="1"
+                            class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1.5">مدت اعتبار (روز)</label>
+                        <input type="number" id="inp-days" required min="1" max="3650" value="60"
+                            class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+
+                    <div class="flex items-end">
+                        <button type="submit" id="submit-btn"
+                            class="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                            <span>ساخت کانفیگ و ورود به داشبورد</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- پیش‌نمایش فوری آخرین کانفیگ ساخته شده -->
+            <div id="last-created-box" class="hidden glass rounded-2xl p-6 space-y-4 border border-emerald-500/30">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        <span>کانفیگ آماده شد (قابل ایمپورت مستقیم در اپ WireGuard)</span>
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="copyLastConfig()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-4 h-4"></i> کپی متن
+                        </button>
+                        <button onclick="downloadConfigById(lastCreatedId)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i> دانلود فایل .conf
+                        </button>
+                        <button onclick="openModalById(lastCreatedId)" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i> QR Code
+                        </button>
+                    </div>
+                </div>
+                <pre id="last-config-preview" dir="ltr" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto"></pre>
+            </div>
+        </section>
+
+        <!-- بخش 2: داشبورد جداگانه نمایش و مدیریت کانفیگ‌ها -->
+        <section id="section-dashboard" class="hidden space-y-6">
+            <!-- کارت‌های آمار داشبورد -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass rounded-2xl p-4">
+                    <p class="text-xs text-slate-400">تعداد کل کانفیگ‌ها</p>
+                    <p id="dash-total" class="text-2xl font-black text-white mt-1">0</p>
+                </div>
+                <div class="glass rounded-2xl p-4">
+                    <p class="text-xs text-slate-400">کانفیگ‌های فعال</p>
+                    <p id="dash-active" class="text-2xl font-black text-emerald-400 mt-1">0</p>
+                </div>
+                <div class="glass rounded-2xl p-4">
+                    <p class="text-xs text-slate-400">مجموع حجم (GB)</p>
+                    <p id="dash-volume" class="text-2xl font-black text-amber-400 mt-1">0</p>
+                </div>
+                <div class="glass rounded-2xl p-4">
+                    <p class="text-xs text-slate-400">مجموع کاربران</p>
+                    <p id="dash-users" class="text-2xl font-black text-sky-400 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- جدول کانفیگ‌ها -->
+            <div class="glass rounded-2xl overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-5 h-5 text-sky-400"></i>
+                        <span>داشبورد کانفیگ‌های ساخته‌شده</span>
+                    </h2>
+                    <input type="text" id="dash-search" onkeyup="renderDashboard()" placeholder="جستجو بر اساس اسم، کشور یا بازی..."
+                        class="w-full sm:w-72 input-dark rounded-xl px-3.5 py-2 text-xs">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900/90 text-slate-400 text-xs border-b border-slate-800">
+                                <th class="py-3.5 px-4">وضعیت</th>
+                                <th class="py-3.5 px-4">نام کانفیگ</th>
+                                <th class="py-3.5 px-4">سرور</th>
+                                <th class="py-3.5 px-4">بازی / سیم‌کارت</th>
+                                <th class="py-3.5 px-4">حجم / کاربر / روز</th>
+                                <th class="py-3.5 px-4">لینک ساب</th>
+                                <th class="py-3.5 px-4 text-center">مدیریت</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-tbody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <div id="dash-empty" class="hidden py-12 text-center text-slate-400 text-sm">
+                    هنوز کانفیگی ساخته نشده است. از تب «ساخت کانفیگ» یک کانفیگ بسازید.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        پنل اختصاصی <span class="text-sky-400 font-bold">WireGuard4582</span>
+    </footer>
+
+    <!-- مودال QR Code و متن کانفیگ -->
+    <div id="wg-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass max-w-md w-full rounded-2xl p-6 space-y-4 relative">
+            <button onclick="closeModal()" class="absolute left-4 top-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 id="modal-title" class="text-lg font-bold text-white">QR Code و متن کانفیگ</h3>
+            <div id="modal-qr" class="bg-white p-3 rounded-xl w-48 h-48 mx-auto flex items-center justify-center"></div>
+            <textarea id="modal-text" readonly rows="8" dir="ltr"
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-400 outline-none"></textarea>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="copyModalText()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold py-2.5 rounded-xl">
+                    کپی متن
+                </button>
+                <button id="modal-dl-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl">
+                    دانلود .conf
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- پیام وضعیت -->
+    <div id="toast" class="fixed bottom-5 left-5 bg-slate-900 border border-sky-500/40 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <span id="toast-text">انجام شد</span>
+    </div>
+
+    <script>
+        const SERVERS = {
+            AE: { name: 'امارات', flag: '🇦🇪', endpoint: '185.177.125.44:51820', dns: '1.1.1.1, 1.0.0.1', subnet: '10.200.1.' },
+            DE: { name: 'آلمان', flag: '🇩🇪', endpoint: '195.201.142.88:51820', dns: '1.1.1.1, 9.9.9.9', subnet: '10.200.2.' },
+            TR: { name: 'ترکیه', flag: '🇹🇷', endpoint: '185.122.201.19:51820', dns: '1.1.1.1, 8.8.8.8', subnet: '10.200.3.' },
+            QA: { name: 'قطر', flag: '🇶🇦', endpoint: '178.152.14.92:51820', dns: '1.1.1.1, 1.0.0.1', subnet: '10.200.4.' },
+            FI: { name: 'فنلاند', flag: '🇫🇮', endpoint: '95.216.188.71:51820', dns: '1.1.1.1, 9.9.9.9', subnet: '10.200.5.' },
+            BR: { name: 'برزیل', flag: '🇧🇷', endpoint: '177.54.148.33:51820', dns: '1.1.1.1, 8.8.8.8', subnet: '10.200.6.' },
+            FR: { name: 'فرانسه', flag: '🇫🇷', endpoint: '51.158.112.64:51820', dns: '1.1.1.1, 1.0.0.1', subnet: '10.200.7.' }
+        };
+
+        const GAMES = {
+            ALL: { name: 'همه بازی‌ها', mtu: 1380 },
+            PUBG: { name: 'پابجی موبایل', mtu: 1360 },
+            CODM: { name: 'کالاف دیوتی موبایل', mtu: 1368 },
+            FREEFIRE: { name: 'فری فایر', mtu: 1372 },
+            CLASH: { name: 'کلش رویال / کلنز', mtu: 1400 },
+            VALORANT: { name: 'ولورانت / فورتنایت / CS2', mtu: 1380 },
+            FC24: { name: 'فیفا / FC', mtu: 1384 }
+        };
+
+        const SIMS = {
+            ALL: 'همه سیم‌کارت‌ها',
+            MCI: 'همراه اول',
+            MTN: 'ایرانسل',
+            RIGHTEL: 'رایتل',
+            SHATEL: 'شاتل موبایل',
+            WIFI: 'وای‌فای خانگی'
+        };
+
+        // تولید کلید 32 بایتی کاملاً سازگار با استاندارد Base64 وایرگارد (طول دقیق 44 کاراکتر با =)
+        function genWGKey() {
+            const bytes = new Uint8Array(32);
+            crypto.getRandomValues(bytes);
+            // Clamping استاندارد Curve25519
+            bytes[0] &= 248;
+            bytes[31] = (bytes[31] & 127) | 64;
+            let bin = '';
+            for (let i = 0; i < 32; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin);
+        }
+
+        // نام امن برای فایل و [Interface] در اپ WireGuard
+        function safeWGName(str) {
+            const cleaned = str.replace(/[^a-zA-Z0-9_-]/g, '_').replace(/^_+|_+$/g, '');
+            return cleaned || 'WireGuard4582';
+        }
+
+        let configs = JSON.parse(localStorage.getItem('wg4582_panel_v2') || '[]');
+        let lastCreatedId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const sub = params.get('sub');
+            if (sub) {
+                renderSubPage(sub);
+                return;
+            }
+            lucide.createIcons();
+            updateBadge();
+            renderDashboard();
+        });
+
+        function renderSubPage(sub) {
+            if (sub === 'all') {
+                const active = configs.filter(c => c.active);
+                const content = active.map(c => `# ${c.safeName} - ${SERVERS[c.server].name}\n${buildConfigText(c)}`).join('\n\n');
+                document.body.innerHTML = `<pre style="background:#070b14;color:#38bdf8;padding:20px;font-family:monospace;direction:ltr;white-space:pre-wrap;">${content || '# No active configs'}</pre>`;
+            } else {
+                const item = configs.find(c => c.id === sub);
+                if (item && item.active) {
+                    document.body.innerHTML = `<pre style="background:#070b14;color:#34d399;padding:20px;font-family:monospace;direction:ltr;white-space:pre-wrap;">${buildConfigText(item)}</pre>`;
+                } else {
+                    document.body.innerHTML = `<pre style="background:#070b14;color:#f43f5e;padding:20px;font-family:monospace;direction:ltr;"># Config disabled or not found</pre>`;
+                }
+            }
+        }
+
+        function switchTab(tab) {
+            const secCreate = document.getElementById('section-create');
+            const secDash = document.getElementById('section-dashboard');
+            const btnCreate = document.getElementById('btn-tab-create');
+            const btnDash = document.getElementById('btn-tab-dashboard');
+
+            if (tab === 'create') {
+                secCreate.classList.remove('hidden');
+ 
